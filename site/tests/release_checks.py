@@ -24,7 +24,19 @@ assert not (root/'js'/'math-config.js').exists()
 for p,d in docs.items():
     assert not any('mathjax' in a.get('src','').lower() for a in d.select('script')),p
     assert not d.select('merror'),p
+# Google Search Console serves a plain-text verification resource with an HTML suffix.
+# Validate the exact known file separately; only it is exempt from page SEO checks.
+verification = root / 'google3962aecb3fd028b8.html'
+verification_source = Path(__file__).resolve().parents[1] / 'static' / verification.name
+verification_expected = b'google-site-verification: google3962aecb3fd028b8.html'
+if verification_source.exists() or verification.exists():
+    assert verification.is_file(), ('missing Google verification output', verification)
+    assert verification.read_bytes() == verification_expected, ('invalid Google verification content', verification)
+    if verification_source.exists():
+        assert verification_source.read_bytes() == verification_expected, ('invalid Google verification source', verification_source)
 for p,d in docs.items():
+    if p == verification:
+        continue
     if p.name=='404.html' or d.select('meta',name='robots') and 'noindex' in d.select('meta',name='robots')[0].get('content',''):continue
     if d.select('meta',**{'http-equiv':'refresh'}):continue
     cs=d.select('link',rel='canonical');assert len(cs)==1,(p,cs)
