@@ -1,0 +1,131 @@
+name: D01 - Import and publish academic website
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Import once, or build and publish the imported site'
+        required: true
+        type: choice
+        default: import
+        options:
+          - import
+          - publish
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+
+permissions: {}
+
+concurrency:
+  group: academic-website-main
+  cancel-in-progress: false
+
+jobs:
+  import-source:
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'import' && github.repository == 'amiralifatehizadeh/amiralifatehizadeh.github.io' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - name: Verify and import approved source exactly once
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REPOSITORY,,}" = 'amiralifatehizadeh/amiralifatehizadeh.github.io'
+          test "$GITHUB_REF" = refs/heads/main
+          test ! -e site
+          echo '50d5d5eee40cdcd2d3772906ba50cc2fe621ae530f14f3db97dea57e37deccc5  D01-public-source.zip' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          import stat
+          with ZipFile('D01-public-source.zip') as z:
+              assert z.testzip() is None
+              entries = z.infolist()
+              assert len(entries) == 90 and len({e.filename for e in entries}) == 90
+              for e in entries:
+                  p = PurePosixPath(e.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and '\\' not in e.filename
+                  assert p.parts[0] in {'archetypes','content','data','docs','layouts','scripts','static','tests','.gitignore','.nojekyll','README.md','hugo.toml'}
+                  assert not e.is_dir() and not stat.S_ISLNK(e.external_attr >> 16)
+              z.extractall('site')
+          assert Path('site/hugo.toml').is_file()
+          assert not Path('site/static/vendor').exists()
+          PY
+          python3 site/tests/validate_content.py
+          (cd site && sha256sum -c docs/brand/ASSETS_SHA256.txt)
+          cp site/README.md README.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- site README.md
+          git rm -- D01-public-source.zip
+          git commit -m 'Import verified academic website source'
+          git push origin HEAD:main
+
+  build:
+    if: github.repository == 'amiralifatehizadeh/amiralifatehizadeh.github.io' && github.ref == 'refs/heads/main' && github.event.repository.private == false && (github.event_name == 'push' || inputs.operation == 'publish')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      HUGO_VERSION: '0.170.1'
+      HUGO_SHA256: '841a5462853aefc9942e4de1e8a5d75584b6a5181941e6ad3f1d745190e03cd8'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Install verified Hugo
+        working-directory: site
+        run: bash scripts/install-hugo.sh
+      - name: Install verification tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          pip install playwright==1.57.0 'fonttools[woff]==4.60.1'
+          python -m playwright install --with-deps chromium firefox webkit
+      - name: Acquire and verify pinned fonts
+        working-directory: site
+        run: |
+          source "$RUNNER_TEMP/venv/bin/activate"
+          python scripts/acquire-fonts.py
+          python tests/check_fonts.py
+      - name: Verify source and build
+        working-directory: site
+        run: |
+          source "$RUNNER_TEMP/venv/bin/activate"
+          sha256sum -c docs/brand/ASSETS_SHA256.txt
+          W02_BROWSER=1 bash scripts/verify.sh
+      - name: Build and verify exact release output
+        working-directory: site
+        run: |
+          source "$RUNNER_TEMP/venv/bin/activate"
+          hugo --environment production --destination "$RUNNER_TEMP/pages" --cleanDestinationDir
+          python tests/check_output.py "$RUNNER_TEMP/pages"
+          python tests/release_checks.py "$RUNNER_TEMP/pages" production
+          python tests/content_review.py "$RUNNER_TEMP/pages" "$RUNNER_TEMP/review"
+          test -f "$RUNNER_TEMP/pages/index.html"
+          test -f "$RUNNER_TEMP/pages/fa/index.html"
+      - name: Package verified Pages output
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
+        with:
+          path: ${{ runner.temp }}/pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
