@@ -1,0 +1,21 @@
+این متن الگو است و نباید همین‌طور منتشر شود. بعد از تکمیل داده‌های واقعی، توضیح بالایی حذف و فایل به index.en.md یا index.fa.md تغییر نام داده شود. draft را تا تأیید نهایی true نگه دارید؛ محتوای محرمانه را خارج از مخزن عمومی نگه دارید.
+
+{
+  "id": "",
+  "title": "",
+  "description": "",
+  "abstract": "",
+  "authors": [],
+  "subjects": [],
+  "work_type": "",
+  "work_language": "",
+  "level": "",
+  "date": "",
+  "version": "",
+  "publication_status": "",
+  "translationKey": "",
+  "draft": true,
+  "math": false
+}
+
+متن معرفی یا اثر تأییدشده را اینجا قرار دهید.

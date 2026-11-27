@@ -1,0 +1,12 @@
+{{ $ui := index hugo.Data.ui .Site.Language.Lang }}
+{{ $current := . }}
+<a class="skip" href="#main">{{ $ui.skip }}</a>
+<header class="site-header af-header"><div class="container header-inner af-shell af-header-row">
+<a class="wordmark af-brand" href="{{ .Site.Home.RelPermalink }}">{{ if site.Params.logo }}<img class="af-mark af-mark--dark" src="{{ "brand/logo-dark.svg" | relURL }}" alt="" width="48" height="48"><img class="af-mark af-mark--light" src="{{ "brand/logo-light.svg" | relURL }}" alt="" width="48" height="48">{{ end }}<span>{{ .Site.Title }}</span></a>
+<nav aria-label="{{ $ui.menu }}"><ul class="nav-list af-nav">
+<li><a href="{{ .Site.Home.RelPermalink }}" {{ if .IsHome }}aria-current="page"{{ end }}>{{ $ui.home }}</a></li>
+{{ range slice "research" "library" "cv" "about" }}{{ $s := . }}{{ with $current.Site.GetPage (printf "/%s" $s) }}<li><a href="{{ .RelPermalink }}" {{ if or (eq $current.RelPermalink .RelPermalink) (eq $current.Section $s) }}aria-current="{{ if eq $current.RelPermalink .RelPermalink }}page{{ else }}location{{ end }}"{{ end }}>{{ index $ui $s }}</a></li>{{ end }}{{ end }}
+</ul></nav><div class="header-tools af-controls">
+{{ if .IsTranslated }}{{ range .Translations }}<a class="language" href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}" lang="{{ .Language.Lang }}">{{ .Language.Label }}</a>{{ end }}{{ else }}{{ range hugo.Sites }}{{ if ne .Language.Lang $current.Language.Lang }}<a class="language" href="{{ .Home.RelPermalink }}" hreflang="{{ .Language.Lang }}" lang="{{ .Language.Lang }}">{{ $ui.languagefallback }}</a>{{ end }}{{ end }}{{ end }}
+<button type="button" class="theme-button" id="theme-toggle" aria-label="{{ $ui.theme }}" aria-pressed="false"><span aria-hidden="true" id="theme-symbol">☾</span></button>
+</div></div></header>

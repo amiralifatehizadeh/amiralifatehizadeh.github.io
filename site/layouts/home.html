@@ -1,0 +1,4 @@
+{{ define "main" }}{{ $ui := index hugo.Data.ui .Site.Language.Lang }}
+<section class="hero af-hero"><div class="hero-intro"><p class="eyebrow af-eyebrow">{{ $ui.eyebrow }}</p><h1>{{ .Title }}</h1><div class="lead af-lead">{{ .Content }}</div><div class="actions af-actions"><a class="button primary af-action af-action--primary" href="{{ "research/" | relLangURL }}">{{ $ui.researchlink }}</a><a class="button primary af-action af-action--primary" href="{{ "library/" | relLangURL }}">{{ $ui.explore }}</a></div></div><blockquote class="motto af-quote">{{ $ui.quote }}</blockquote></section>
+<section class="home-collections af-section"><div class="section-heading"><p class="eyebrow af-eyebrow">{{ $ui.library }}</p><h2>{{ $ui.collections }}</h2></div>{{ with .Site.GetPage "/library" }}{{ partial "collections.html" . }}{{ end }}</section>
+{{ end }}

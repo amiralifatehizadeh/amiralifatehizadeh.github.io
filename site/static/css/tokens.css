@@ -1,0 +1,3 @@
+/* Approved palette; derived semantic tokens only. */
+:root{color-scheme:dark;--obsidian:#0D0A10;--midnight:#211228;--amethyst:#442348;--burgundy:#623048;--silver:#BDB8C2;--parchment:#EEE9EE;--bg:var(--obsidian);--surface:var(--midnight);--ink:var(--parchment);--muted:var(--silver);--line:#6a586c;--accent:#e0bdd9;--button-bg:var(--parchment);--button-ink:var(--obsidian);--focus:#e0bdd9;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+:root[data-theme="light"]{color-scheme:light;--bg:var(--parchment);--surface:#fff;--ink:var(--obsidian);--muted:#4e4253;--line:#88778b;--accent:var(--burgundy);--button-bg:var(--midnight);--button-ink:var(--parchment);--focus:var(--burgundy)}

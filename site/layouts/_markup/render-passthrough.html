@@ -1,0 +1,3 @@
+{{- $block := eq .Type "block" -}}
+{{- $opts := dict "output" "mathml" "displayMode" $block "throwOnError" true -}}
+<span class="{{ if $block }}af-math-block{{ else }}af-math-inline{{ end }}" dir="ltr">{{ transform.ToMath .Inner $opts }}</span>

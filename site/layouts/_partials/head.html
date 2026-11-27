@@ -1,0 +1,13 @@
+{{ $ui := index hugo.Data.ui .Site.Language.Lang }}
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if eq .Kind "404" }}{{ $ui.notfound }} | {{ .Site.Title }}{{ else if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}</title>
+<meta name="description" content="{{ .Description | default .Site.Title }}">
+{{ if eq .Kind "404" }}<meta name="robots" content="noindex,follow">{{ else }}
+<link rel="canonical" href="{{ .Permalink }}">
+{{ if .IsTranslated }}{{ range .AllTranslations }}<link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}">{{ if eq .Language.Lang "en" }}<link rel="alternate" hreflang="x-default" href="{{ .Permalink }}">{{ end }}{{ end }}{{ end }}
+<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}"><meta property="og:title" content="{{ .Title }}"><meta property="og:description" content="{{ .Description | default .Site.Title }}"><meta property="og:url" content="{{ .Permalink }}">
+{{ end }}
+{{ if site.Params.logo }}<link rel="icon" href="{{ "brand/favicon.svg" | relURL }}" type="image/svg+xml"><link rel="icon" sizes="any" href="{{ "brand/favicon.ico" | relURL }}"><link rel="apple-touch-icon" href="{{ "brand/icon-180.png" | relURL }}">{{ end }}
+<script src="{{ "js/theme-init.js" | relURL }}"></script>
+<link rel="stylesheet" href="{{ "css/tokens.css" | relURL }}"><link rel="stylesheet" href="{{ "css/site.css" | relURL }}">
+{{ if fileExists "static/css/fonts.css" }}<link rel="stylesheet" href="{{ "css/fonts.css" | relURL }}">{{ end }}<link rel="stylesheet" href="{{ "css/brand.css" | relURL }}"><link rel="stylesheet" href="{{ "css/integration.css" | relURL }}"><script defer src="{{ "js/site.js" | relURL }}"></script>

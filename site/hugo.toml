@@ -1,0 +1,40 @@
+baseURL = 'https://amiralifatehizadeh.github.io/'
+title = 'Amirali Fatehizadeh'
+defaultContentLanguage = 'en'
+defaultContentLanguageInSubdir = false
+enableRobotsTXT = true
+[params]
+  logo = true
+  release = "1.0.0-rc.5-native-mathml-candidate"
+  author = 'Amirali Fatehizadeh'
+[languages.en]
+  locale = 'en'
+  label = 'English'
+  direction = 'ltr'
+  weight = 1
+  title = 'Amirali Fatehizadeh'
+[languages.fa]
+  locale = 'fa'
+  label = 'فارسی'
+  direction = 'rtl'
+  weight = 2
+  title = 'امیرعلی فاتحی‌زاده'
+[markup.goldmark.renderer]
+  unsafe = false
+[markup.goldmark.extensions.passthrough]
+  enable = true
+[markup.goldmark.extensions.passthrough.delimiters]
+  block = [['\[', '\]'], ['$$', '$$']]
+  inline = [['\(', '\)']]
+[taxonomies]
+  subject = 'subjects'
+[outputs]
+  home = ['HTML']
+[privacy]
+  [privacy.youtube]
+    disable = true
+
+[security.exec]
+  allow = []
+[security.http]
+  urls = []

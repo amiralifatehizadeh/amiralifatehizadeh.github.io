@@ -1,0 +1,1 @@
+{{ define "main" }}{{ $ui := index hugo.Data.ui .Site.Language.Lang }}<section class="page-heading"><p class="eyebrow af-eyebrow">404</p><h1>{{ $ui.notfound }}</h1><p>{{ $ui.notfounddesc }}</p><a class="button af-action" href="{{ .Site.Home.RelPermalink }}">{{ $ui.home }}</a><p><a href="{{ "fa/" | relURL }}" lang="fa">فارسی</a></p></section>{{ end }}
