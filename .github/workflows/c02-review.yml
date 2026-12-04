@@ -1,0 +1,90 @@
+name: C02 - Test approved updates (NO DEPLOY)
+
+on:
+  push:
+    branches: [c02-review]
+    paths: [C02-approved-update.zip]
+
+permissions: {}
+
+concurrency:
+  group: c02-review
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'amiralifatehizadeh/amiralifatehizadeh.github.io' && github.ref == 'refs/heads/c02-review'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      HUGO_VERSION: '0.170.1'
+      HUGO_SHA256: '841a5462853aefc9942e4de1e8a5d75584b6a5181941e6ad3f1d745190e03cd8'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Apply exact approved candidate to test workspace
+        run: |
+          echo '425182a057846210f3c18299cf946a93b1fe24e211c90dff8aada37d11852ea3  C02-approved-update.zip' | sha256sum -c -
+          unzip -p C02-approved-update.zip apply-c02.py > "$RUNNER_TEMP/apply-c02.py"
+          python3 "$RUNNER_TEMP/apply-c02.py" C02-approved-update.zip
+      - name: Install verified Hugo
+        working-directory: site
+        run: bash scripts/install-hugo.sh
+      - name: Install verification tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          pip install playwright==1.57.0 'fonttools[woff]==4.60.1'
+          python -m playwright install --with-deps chromium firefox webkit
+      - name: Acquire and verify pinned fonts
+        working-directory: site
+        run: |
+          source "$RUNNER_TEMP/venv/bin/activate"
+          python scripts/acquire-fonts.py
+          python tests/check_fonts.py
+      - name: Verify source and build
+        working-directory: site
+        run: |
+          source "$RUNNER_TEMP/venv/bin/activate"
+          sha256sum -c docs/brand/ASSETS_SHA256.txt
+          W02_BROWSER=1 bash scripts/verify.sh
+      - name: Build and verify exact release output
+        working-directory: site
+        run: |
+          source "$RUNNER_TEMP/venv/bin/activate"
+          hugo --environment production --destination "$RUNNER_TEMP/pages" --cleanDestinationDir
+          python tests/check_output.py "$RUNNER_TEMP/pages"
+          python tests/release_checks.py "$RUNNER_TEMP/pages" production
+          python tests/content_review.py "$RUNNER_TEMP/pages" "$RUNNER_TEMP/review"
+          test -f "$RUNNER_TEMP/pages/index.html"
+          test -f "$RUNNER_TEMP/pages/fa/index.html"
+          test -f "$RUNNER_TEMP/pages/search/index.html"
+          test -f "$RUNNER_TEMP/pages/fa/search/index.html"
+
+  stage:
+    needs: verify
+    if: github.repository == 'amiralifatehizadeh/amiralifatehizadeh.github.io' && github.ref == 'refs/heads/c02-review'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - name: Commit only approved files on review branch
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/c02-review
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = e826b3fc470f9fdf6d80d82d19a02e406572f4c4
+          echo '425182a057846210f3c18299cf946a93b1fe24e211c90dff8aada37d11852ea3  C02-approved-update.zip' | sha256sum -c -
+          unzip -p C02-approved-update.zip apply-c02.py > "$RUNNER_TEMP/apply-c02.py"
+          python3 "$RUNNER_TEMP/apply-c02.py" C02-approved-update.zip
+          git add -- site
+          git rm -- C02-approved-update.zip
+          test "$(git diff --cached --name-only | wc -l)" -eq 20
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Stage verified C02 content and search updates'
+          git push origin HEAD:refs/heads/c02-review
