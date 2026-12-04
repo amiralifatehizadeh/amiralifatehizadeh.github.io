@@ -25,8 +25,15 @@ try:
         def theme(name):
             if pg.locator('html').get_attribute('data-theme')!=name:pg.locator('#theme-toggle').click()
             assert pg.locator('html').get_attribute('data-theme')==name
+        def open_search(lang):
+            link=pg.locator('.site-search-link')
+            assert link.get_attribute('href')=='/'+lang+'search/', (lang,link.get_attribute('href'))
+            link.click()
+            pg.wait_for_url(origin+'/'+lang+'search/',wait_until='load',timeout=10000)
+            pg.locator('[data-query]').wait_for(state='visible',timeout=10000)
+            assert pg.url==origin+'/'+lang+'search/', pg.url
         if mode=='production':
-            paths=['','research/','library/','cv/','about/']+['library/'+x+'/' for x in ['mathematical-notes','teaching-materials','translations','expository-articles','history-of-mathematics']]
+            paths=['','research/','library/','cv/','about/','search/']+['library/'+x+'/' for x in ['mathematical-notes','teaching-materials','translations','expository-articles','history-of-mathematics']]
             for width in [320,375,768,1365]:
                 pg.set_viewport_size({'width':width,'height':900})
                 for lang in ['','fa/']:
@@ -36,6 +43,8 @@ try:
                             theme(t);assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,lang,path,t)
                             mark=pg.locator('.af-mark--'+t);assert mark.is_visible() and mark.evaluate('(e)=>e.complete && e.naturalWidth>0');assert not pg.locator('.af-mark--'+('light' if t=='dark' else 'dark')).is_visible()
                         assert pg.locator('h1').count()==1
+                        assert pg.locator('.site-search-link').count()==1
+                        if path.startswith('library/'):assert pg.locator('[data-filters]').count()==0
                         if width==1365:
                             for t in ['dark','light']:
                                 theme(t);pg.evaluate("document.documentElement.style.fontSize='200%'")
@@ -45,18 +54,26 @@ try:
             pg.locator('a.language').click();assert pg.locator('html').get_attribute('lang')=='fa';assert pg.locator('html').get_attribute('data-theme')=='light'
             go('');pg.keyboard.press('Tab');assert pg.evaluate('document.activeElement.className')=='skip';pg.keyboard.press('Enter');assert pg.evaluate('document.activeElement.id')=='main'
             go('library/');assert pg.locator('[data-empty]').is_visible() or pg.locator('[data-work]').count()>0
-            print('PASS HTTP: 160 page/viewport/theme combinations, actual navigation, theme persistence, keyboard skip, empty/archive state')
+            for lang in ('','fa/'):
+                go(lang);open_search(lang)
+            print('PASS HTTP: 176 page/viewport/theme combinations, navigation, global search link, theme persistence, keyboard skip, empty/archive state')
         else:
             for lang in ['','fa/']:
-                pg.set_viewport_size({'width':375,'height':812});go(lang+'library/');search=pg.locator('[data-query]')
-                count=pg.locator('[data-work]:visible');assert count.count()>=2
-                search.fill('گروه هاي');assert count.count()>=1
+                pg.set_viewport_size({'width':375,'height':812});go(lang+'library/');assert pg.locator('[data-filters]').count()==0
+                open_search(lang)
+                search=pg.locator('[data-query]');count=pg.locator('[data-work]:visible');total=count.count();assert total>=8
+                assert pg.locator('[data-filter]').count()==0
+                search.fill('گروه هاي');assert count.count()>=2
+                search.fill('Arithmetic topology');assert count.count()>=2
+                search.fill('Synthetic fixture');assert count.count()==3
                 search.fill('NO-MATCH-W02-xyz');assert count.count()==0;assert pg.locator('[data-empty]').is_visible()
-                pg.locator('[data-reset]').click();assert count.count()>=2
-                for key,value in [('subject','topology'),('type','mathematical-notes'),('language','fa'),('level','graduate'),('year','2024'),('status','completed')]:
-                    pg.locator('[data-filter='+key+']').select_option(value);assert count.count()>=1,(lang,key)
-                    pg.locator('[data-reset]').click()
-                pg.locator('[data-filter=type]').select_option('mathematical-notes');pg.locator('[data-filter=language]').select_option('fa' if lang else 'en');pg.locator('[data-filter=year]').select_option('2024');search.fill('W02-TEST-ONLY');assert count.count()==1;pg.locator('[data-reset]').click()
+                pg.locator('[data-reset]').click();assert count.count()==total
+                search.fill('W02-TEST-ONLY');assert count.count()==3
+                assert pg.locator('[data-work*="w02-fixture-paired"]:visible').count()==1
+                assert pg.locator('[data-work*="w02-fixture-fa"]:visible').count()==1
+                assert pg.locator('[data-work*="w02-fixture-research"]:visible').count()==1
+                assert pg.locator('[data-work*="w02-fixture-draft"]').count()==0
+                pg.locator('[data-reset]').click()
                 go(lang+'library/mathematical-notes/w02-fixture-paired/')
                 assert pg.locator('math').count()>=7
                 assert pg.locator('math mfrac').count()>=1 and pg.locator('math msqrt').count()>=1
@@ -71,7 +88,7 @@ try:
                         pg.screenshot(path=str(folder/f"math-{'fa' if lang else 'en'}-{t}.png"),full_page=True)
                 href=pg.locator('a[type="application/pdf"]').get_attribute('href');from urllib.parse import urljoin
                 r=ctx.request.get(urljoin(pg.url,href));assert r.ok and r.body().startswith(b'%PDF-')
-            print('PASS HTTP fixture: search, six filters/reset, native MathML in both languages, PDF HTTP response')
+            print('PASS HTTP fixture: global bilingual search, deduplication/reset, native MathML in both languages, PDF HTTP response')
         assert not errors,errors
         assert not external,external
         assert not vendor_failures,vendor_failures

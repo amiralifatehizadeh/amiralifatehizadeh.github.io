@@ -19,3 +19,8 @@ html[lang=fa] .af-site :is(.hero,.page-heading) h1{line-height:1.65;letter-spaci
 @media(max-width:48rem){.af-site .header-inner nav{order:3;flex-basis:100%}.af-site .af-mark{width:2.6rem;height:2.6rem}.af-site .af-hero{grid-template-columns:1fr}.af-site .header-inner{gap:.5rem}.af-site .af-actions .af-action{flex-basis:9rem}}
 @media(max-width:36rem){.af-site .af-grid{grid-template-columns:1fr}.af-site #main{padding-block:2rem 3rem}}
 @media print{.af-site .af-header,.af-site .af-footer{display:none}.af-site .af-card{color:black;background:white}}
+
+/* C02: compact, site-wide works search; library collections stay uncluttered. */
+.af-site .site-search-link{min-width:44px;min-height:44px;justify-content:center;border:1px solid var(--af-control);border-radius:3px;flex-shrink:0}
+.af-site .global-search{margin-top:0}.af-site .search-compact{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.65rem;max-width:42rem}.af-site .search-compact label{display:flex;flex:1 1 14rem;flex-direction:column;gap:.25rem;color:var(--af-muted);min-width:0}.af-site .search-compact input{width:100%;min-width:0}.af-site .search-compact button{flex:0 0 auto}.af-site .global-search [data-count]{margin:.6rem 0 1rem}
+@media print{.af-site .search-compact,.af-site .global-search [data-count]{display:none!important}}

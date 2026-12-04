@@ -83,7 +83,11 @@
       "research-project": "Research project",
       "thesis": "Thesis",
       "presentation": "Presentation"
-    }
+    },
+    "searchplaceholder": "Title, author, or topic",
+    "clearsearch": "Clear",
+    "noscriptsearch": "Enable JavaScript to search. All works remain listed below.",
+    "searchnoresults": "No matching works."
   },
   "fa": {
     "home": "خانه",
@@ -169,6 +173,10 @@
       "research-project": "پروژهٔ پژوهشی",
       "thesis": "پایان‌نامه",
       "presentation": "ارائه"
-    }
+    },
+    "searchplaceholder": "عنوان، نویسنده یا موضوع",
+    "clearsearch": "پاک کردن",
+    "noscriptsearch": "برای جست‌وجو جاوااسکریپت را فعال کنید. همهٔ آثار در پایین قابل مشاهده‌اند.",
+    "searchnoresults": "اثر منطبقی پیدا نشد."
   }
 }

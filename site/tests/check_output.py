@@ -17,7 +17,7 @@ for p in root.rglob('*.html'):
  parser=HTML();parser.feed(p.read_text(encoding='utf-8'));docs[p]=parser
 for lang in ['en','fa']:
  prefix=root if lang=='en' else root/'fa'
- for path in ['', 'research','library','cv','about']+['library/'+x for x in ['mathematical-notes','teaching-materials','translations','expository-articles','history-of-mathematics']]:
+ for path in ['', 'research','library','cv','about','search']+['library/'+x for x in ['mathematical-notes','teaching-materials','translations','expository-articles','history-of-mathematics']]:
   p=prefix/path/'index.html'
   if p not in docs:errors.append(f'missing {p.relative_to(root)}');continue
   tags=docs[p].tags; html=next((a for t,a in tags if t=='html'),{}); 
