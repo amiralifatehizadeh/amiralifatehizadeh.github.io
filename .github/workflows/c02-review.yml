@@ -3,7 +3,7 @@ name: C02 - Test approved updates (NO DEPLOY)
 on:
   push:
     branches: [c02-review]
-    paths: [C02-approved-update.zip]
+    paths: [C02-approved-update.zip, .github/workflows/c02-review.yml]
 
 permissions: {}
 
@@ -30,6 +30,31 @@ jobs:
           echo '425182a057846210f3c18299cf946a93b1fe24e211c90dff8aada37d11852ea3  C02-approved-update.zip' | sha256sum -c -
           unzip -p C02-approved-update.zip apply-c02.py > "$RUNNER_TEMP/apply-c02.py"
           python3 "$RUNNER_TEMP/apply-c02.py" C02-approved-update.zip
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, ast
+          p=Path('site/tests/browser_http.py')
+          data=p.read_bytes()
+          assert hashlib.sha256(data).hexdigest()=='f17f706e9d0280cc9432381bb1b3a6c0e31c15583b2d86b4d2909e660b7eb43f'
+          s=data.decode()
+          anchor="        if mode=='production':"
+          helper="""        def open_search(lang):
+                      link=pg.locator('.site-search-link')
+                      assert link.get_attribute('href')=='/'+lang+'search/', (lang,link.get_attribute('href'))
+                      link.click()
+                      pg.wait_for_url(origin+'/'+lang+'search/',wait_until='load',timeout=10000)
+                      pg.locator('[data-query]').wait_for(state='visible',timeout=10000)
+                      assert pg.url==origin+'/'+lang+'search/', pg.url
+          """
+          old1="            go('');pg.locator('.site-search-link').click();assert pg.url.endswith('/search/');assert pg.locator('[data-query]').is_visible()"
+          old2="                pg.locator('.site-search-link').click();assert pg.url.endswith('/'+lang+'search/')"
+          assert all(s.count(x)==1 for x in (anchor,old1,old2))
+          s=s.replace(anchor,helper+anchor).replace(old1,"            for lang in ('','fa/'):\n                go(lang);open_search(lang)").replace(old2,"                open_search(lang)")
+          ast.parse(s)
+          assert hashlib.sha256(s.encode()).hexdigest()=='7dd5ec1032cfd8b900b25c1118b50f817b4d16da2a365fe47cddfdbe355f9fa0'
+          p.write_bytes(s.encode())
+          print('PASS: synchronized search navigation checks applied exactly')
+          PY
       - name: Install verified Hugo
         working-directory: site
         run: bash scripts/install-hugo.sh
@@ -81,6 +106,31 @@ jobs:
           echo '425182a057846210f3c18299cf946a93b1fe24e211c90dff8aada37d11852ea3  C02-approved-update.zip' | sha256sum -c -
           unzip -p C02-approved-update.zip apply-c02.py > "$RUNNER_TEMP/apply-c02.py"
           python3 "$RUNNER_TEMP/apply-c02.py" C02-approved-update.zip
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, ast
+          p=Path('site/tests/browser_http.py')
+          data=p.read_bytes()
+          assert hashlib.sha256(data).hexdigest()=='f17f706e9d0280cc9432381bb1b3a6c0e31c15583b2d86b4d2909e660b7eb43f'
+          s=data.decode()
+          anchor="        if mode=='production':"
+          helper="""        def open_search(lang):
+                      link=pg.locator('.site-search-link')
+                      assert link.get_attribute('href')=='/'+lang+'search/', (lang,link.get_attribute('href'))
+                      link.click()
+                      pg.wait_for_url(origin+'/'+lang+'search/',wait_until='load',timeout=10000)
+                      pg.locator('[data-query]').wait_for(state='visible',timeout=10000)
+                      assert pg.url==origin+'/'+lang+'search/', pg.url
+          """
+          old1="            go('');pg.locator('.site-search-link').click();assert pg.url.endswith('/search/');assert pg.locator('[data-query]').is_visible()"
+          old2="                pg.locator('.site-search-link').click();assert pg.url.endswith('/'+lang+'search/')"
+          assert all(s.count(x)==1 for x in (anchor,old1,old2))
+          s=s.replace(anchor,helper+anchor).replace(old1,"            for lang in ('','fa/'):\n                go(lang);open_search(lang)").replace(old2,"                open_search(lang)")
+          ast.parse(s)
+          assert hashlib.sha256(s.encode()).hexdigest()=='7dd5ec1032cfd8b900b25c1118b50f817b4d16da2a365fe47cddfdbe355f9fa0'
+          p.write_bytes(s.encode())
+          print('PASS: synchronized search navigation checks applied exactly')
+          PY
           git add -- site
           git rm -- C02-approved-update.zip
           test "$(git diff --cached --name-only | wc -l)" -eq 20
