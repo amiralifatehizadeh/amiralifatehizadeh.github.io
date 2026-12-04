@@ -4,11 +4,9 @@
   "translationKey": "about-_index"
 }
 
-I received my B.Sc. in Mathematics and Applications from Quchan University of Technology (2019–2025). During my undergraduate studies, I spent two academic years as a visiting student at Sharif University of Technology, beginning in 2021. In 2025, I began my M.Sc. studies at Shahid Beheshti University. In Fall 2026, I am serving as a teaching assistant for Algebraic Number Theory I, taught by Dr. Reza Taleb.
+I received my B.Sc. in Mathematics and Applications from Quchan University of Technology (2019–2025). During my undergraduate studies, I spent two academic years as a visiting student at Sharif University of Technology, beginning in 2021. In 2025, I began my M.Sc. studies at Shahid Beheshti University.
 
-During my undergraduate studies, I also collaborated on research with Dr. Arash Rastegar in arithmetic topology and related areas.
-
-My primary interests are number theory and sieve theory. My broader mathematical interests include arithmetic topology, arithmetic geometry, and anabelian geometry. I am particularly interested in structural connections across mathematical disciplines, arithmetic analogies, and the development of new mathematical ideas.
+My primary mathematical interest is number theory, and my master's thesis focuses on sieve theory. My broader mathematical interests include arithmetic topology, arithmetic geometry, and anabelian geometry. I am particularly interested in structural connections between different branches of mathematics, arithmetic analogies, and the development of new mathematical ideas.
 
 ## Contact and academic profiles
 

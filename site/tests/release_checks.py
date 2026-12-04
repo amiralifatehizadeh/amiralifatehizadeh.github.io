@@ -74,5 +74,9 @@ else:
         text=p.read_text(encoding='utf-8')
         assert 'x^2=1' in text and r'\begin{aligned}' in text,p
         archive=docs[root/lang/'library/index.html']; records=json.loads(next(a['data-index'] for t,a in archive.tags if 'data-index' in a));assert len([r for r in records if 'w02-fixture-paired' in r['url']])==1;assert any('w02-fixture-fa' in r['url'] for r in records)
+        search=docs[root/lang/'search/index.html']; records=json.loads(next(a['data-index'] for t,a in search.tags if 'data-index' in a))
+        assert len([r for r in records if 'w02-fixture-paired' in r['url']])==1
+        assert any('w02-fixture-fa' in r['url'] for r in records) and any('w02-fixture-research' in r['url'] for r in records)
+        assert not any('w02-fixture-draft' in r['url'] for r in records)
     assert (root/'research/w02-fixture-research/index.html').is_file()
 print(f'PASS: {mode}: canonical, reciprocal hreflang, sitemap destinations, fixture/PDF isolation checks')

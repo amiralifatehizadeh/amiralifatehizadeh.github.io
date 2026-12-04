@@ -16,13 +16,13 @@
 
 ## Research interests
 
-Number theory and sieve theory; arithmetic topology, arithmetic geometry, and anabelian geometry.
+My primary mathematical interest is number theory, and my master's thesis focuses on sieve theory. My broader mathematical interests include arithmetic topology, arithmetic geometry, and anabelian geometry. I am particularly interested in structural connections between different branches of mathematics, arithmetic analogies, and the development of new mathematical ideas.
 
 ## Teaching and research experience
 
-Teaching Assistant, Algebraic Number Theory I, Shahid Beheshti University, Fall 2026 (Instructor: Dr. Reza Taleb).
+I began my research in number theory in the early years of my undergraduate studies. In 2020, my first joint preprint on averages of Fibonacci and Lucas sequences appeared. This was followed by a joint journal article on a generalization of the Erdős–Sierpiński conjecture in 2021 and the final article on averages of Fibonacci numbers in 2022. Since beginning my master’s studies in 2025, I have continued working on arithmetic functions, the density of integer polynomials, and sieve theory. My 2026 preprints form part of this research trajectory.
 
-Undergraduate research collaboration with Dr. Arash Rastegar in arithmetic topology and related questions.
+In Fall 2026, I am also serving as a teaching assistant for Algebraic Number Theory I at Shahid Beheshti University (instructor: Dr. Reza Taleb).
 
 ## Publications and preprints
 

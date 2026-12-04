@@ -4,6 +4,7 @@
 {{ if eq .Section "library" }}
 {{ if not .Params.collection }}<section><h2>{{ $ui.collections }}</h2>{{ partial "collections.html" . }}</section>{{ else }}<p><a href="{{ "library/" | relLangURL }}">{{ $ui.back }}</a></p>{{ end }}
 {{ partial "archive.html" . }}
+{{ else if eq .Section "search" }}{{ partial "archive.html" . }}
 {{ else if eq .Section "research" }}<section><h2>{{ $ui.researcharchive }}</h2>{{ range $type := slice "research-paper" "preprint" "research-project" "thesis" "presentation" }}<div class="research-group"><h3>{{ index $ui.worktypes $type }}</h3>{{ $pages := where $.RegularPagesRecursive "Params.work_type" $type }}{{ range $pages }}{{ partial "work-card.html" . }}{{ else }}<p class="muted">{{ $ui.unavailable }}</p>{{ end }}</div>{{ end }}</section>
 {{ else if or (eq .Kind "taxonomy") (eq .Kind "term") }}<div class="archive-grid af-grid">{{ range .Pages }}<article class="work-card af-card"><h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2></article>{{ end }}</div>{{ end }}
 {{ end }}
